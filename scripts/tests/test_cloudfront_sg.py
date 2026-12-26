@@ -74,7 +74,9 @@ def test_deploy_workflow_has_no_infra_literals() -> None:
     assert "n8n/k8s/base.yaml" in text
     assert "n8n/k8s/ingress.yaml" in text
     assert "branches: [main]" in text
-    assert text.count("github.ref == 'refs/heads/main'") == 2
+    assert text.count("github.ref == 'refs/heads/main'") == 3
+    assert "apply_ingress" in text
+    assert "scripts/sync-n8n-secrets-from-sm.sh" in text
     assert "kubectl apply -n n8n -f n8n/k8s/base.yaml" in text
     assert "kubectl apply -n n8n -f n8n/k8s/ingress.yaml" in text
     assert '"$EKS_CLUSTER_NAME"' in text
