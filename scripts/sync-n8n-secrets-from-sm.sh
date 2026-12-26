@@ -30,18 +30,21 @@ if [ -z "$DB_HOST" ] || [ "$DB_HOST" = "None" ]; then
   echo "n8n db host missing" >&2
   exit 1
 fi
+printf '%s' "$ENC" > "$tmpdir/n8n-encryption-key"
+printf '%s' "$DB_PASS" > "$tmpdir/n8n-db-password"
+unset ENC DB_PASS
 
 kubectl -n "$NS" create secret generic n8n-secret \
   --from-literal=N8N_HOST="$HOST" \
   --from-literal=N8N_EDITOR_BASE_URL="https://${HOST}" \
   --from-literal=WEBHOOK_URL="https://${HOST}/" \
-  --from-literal=N8N_ENCRYPTION_KEY="$ENC" \
+  --from-file=N8N_ENCRYPTION_KEY="$tmpdir/n8n-encryption-key" \
   --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n "$NS" create secret generic n8n-db-secret \
   --from-literal=DB_POSTGRESDB_HOST="$DB_HOST" \
   --from-literal=DB_POSTGRESDB_PORT="5432" \
   --from-literal=DB_POSTGRESDB_DATABASE="n8n" \
   --from-literal=DB_POSTGRESDB_USER="n8nadmin" \
-  --from-literal=DB_POSTGRESDB_PASSWORD="$DB_PASS" \
+  --from-file=DB_POSTGRESDB_PASSWORD="$tmpdir/n8n-db-password" \
   --dry-run=client -o yaml | kubectl apply -f -
 echo "synced n8n secrets"
