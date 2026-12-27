@@ -158,4 +158,23 @@ jobs:
 
       - name: Post-deploy smoke direct ALB
         if: steps.nodes.outputs.deploy == 'true'
-        run: python3 scripts/smoke-direct-alb.py
+        env:
+          APPLY_INGRESS: ${{ github.event_name == 'workflow_dispatch' && inputs.apply_ingress || false }}
+        run: |
+          set -euo pipefail
+          if [ "$APPLY_INGRESS" != "true" ]; then
+            echo "skip direct ALB smoke: APPLY_INGRESS is not true"
+            exit 0
+          fi
+          alb_state="$(python3 - <<'PY'
+          import json
+          data = json.load(open("platform-infra.dev.json", encoding="utf-8"))
+          arn = data.get("n8n_alb_arn")
+          print("present" if isinstance(arn, str) and arn.strip() else "missing")
+          PY
+          )"
+          if [ "$alb_state" != "present" ]; then
+            echo "skip direct ALB smoke: n8n_alb_arn is missing or empty"
+            exit 0
+          fi
+          python3 scripts/smoke-direct-alb.py

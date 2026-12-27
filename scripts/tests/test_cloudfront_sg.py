@@ -96,6 +96,34 @@ def test_deploy_workflow_has_no_infra_literals() -> None:
     assert "branches: [main]" in smoke
 
 
+def test_deploy_n8n_smoke_skips_until_ingress_and_alb() -> None:
+    text = (ROOT / ".github" / "workflows" / "deploy-n8n.yml").read_text(encoding="utf-8")
+    step = text.split("- name: Post-deploy smoke direct ALB", 1)[1]
+    assert (
+        "APPLY_INGRESS: ${{ github.event_name == 'workflow_dispatch' && inputs.apply_ingress || false }}"
+        in step
+    )
+    assert 'if [ "$APPLY_INGRESS" != "true" ]; then' in step
+    assert "skip direct ALB smoke: APPLY_INGRESS is not true" in step
+    assert "n8n_alb_arn" in step
+    assert "skip direct ALB smoke: n8n_alb_arn is missing or empty" in step
+    assert "python3 scripts/smoke-direct-alb.py" in step
+    assert step.index("APPLY_INGRESS is not true") < step.index("python3 scripts/smoke-direct-alb.py")
+    assert step.index("n8n_alb_arn is missing or empty") < step.index(
+        "python3 scripts/smoke-direct-alb.py"
+    )
+    assert "|| true" not in step
+    assert "continue-on-error" not in step
+    smoke = _load("smoke_direct_alb", "smoke-direct-alb.py")
+    for data in ({}, {"n8n_alb_arn": None}, {"n8n_alb_arn": ""}, {"n8n_alb_arn": "  "}):
+        try:
+            smoke.alb_dns(data)
+        except SystemExit as exc:
+            assert "missing or empty" in str(exc)
+        else:
+            raise AssertionError(data)
+
+
 def test_render_check_matches_committed_files() -> None:
     import subprocess
 
