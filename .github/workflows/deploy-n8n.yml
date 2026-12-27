@@ -26,6 +26,10 @@ on:
           - dry-run
           - apply
         default: dry-run
+      apply_ingress:
+        description: Apply n8n Ingress. Push never applies Ingress.
+        type: boolean
+        default: false
 
 jobs:
   deploy:
@@ -106,6 +110,14 @@ jobs:
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Sync n8n secrets from Secrets Manager
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          steps.nodes.outputs.deploy == 'true' &&
+          (github.event_name == 'push' ||
+           (github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'))
+        run: bash scripts/sync-n8n-secrets-from-sm.sh
+
       - name: Dry-run apply
         if: >-
           steps.nodes.outputs.deploy == 'true' &&
@@ -122,10 +134,16 @@ jobs:
           steps.nodes.outputs.deploy == 'true' &&
           (github.event_name == 'push' ||
            (github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'))
+        env:
+          APPLY_INGRESS: ${{ github.event_name == 'workflow_dispatch' && inputs.apply_ingress || false }}
         run: |
           set -euo pipefail
           kubectl apply -n n8n -f n8n/k8s/base.yaml
-          kubectl apply -n n8n -f n8n/k8s/ingress.yaml
+          if [ "$APPLY_INGRESS" = "true" ]; then
+            kubectl apply -n n8n -f n8n/k8s/ingress.yaml
+          else
+            echo "ingress held back"
+          fi
 
       - name: Wait for rollout
         if: >-

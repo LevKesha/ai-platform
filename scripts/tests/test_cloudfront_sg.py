@@ -74,7 +74,17 @@ def test_deploy_workflow_has_no_infra_literals() -> None:
     assert "n8n/k8s/base.yaml" in text
     assert "n8n/k8s/ingress.yaml" in text
     assert "branches: [main]" in text
-    assert text.count("github.ref == 'refs/heads/main'") == 2
+    assert text.count("github.ref == 'refs/heads/main'") == 3
+    assert "apply_ingress" in text
+    assert "scripts/sync-n8n-secrets-from-sm.sh" in text
+    sync = (ROOT / "scripts" / "sync-n8n-secrets-from-sm.sh").read_text(encoding="utf-8")
+    assert "--from-literal=N8N_ENCRYPTION_KEY" not in sync
+    assert "--from-literal=DB_POSTGRESDB_PASSWORD" not in sync
+    assert '--from-file=N8N_ENCRYPTION_KEY="$tmpdir/n8n-encryption-key"' in sync
+    assert '--from-file=DB_POSTGRESDB_PASSWORD="$tmpdir/n8n-db-password"' in sync
+    assert "printf '%s' \"$ENC\"" in sync
+    assert "printf '%s' \"$DB_PASS\"" in sync
+    assert "trap 'rm -rf \"$tmpdir\"' EXIT" in sync
     assert "kubectl apply -n n8n -f n8n/k8s/base.yaml" in text
     assert "kubectl apply -n n8n -f n8n/k8s/ingress.yaml" in text
     assert '"$EKS_CLUSTER_NAME"' in text
