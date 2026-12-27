@@ -13,11 +13,11 @@ metadata:
     alb.ingress.kubernetes.io/ssl-redirect: '443'
     alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
     alb.ingress.kubernetes.io/listener-attributes.HTTPS-443: routing.http.response.strict_transport_security.header_value=max-age=31536000;includeSubDomains
-    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-central-1:126366239504:certificate/0664dddb-9b5c-4bcb-8938-6d9362a56c99
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:eu-central-1:126366239504:certificate/ad70ef0b-1276-4bb3-a4d4-e7546fabe7c1
     alb.ingress.kubernetes.io/healthcheck-path: /
     alb.ingress.kubernetes.io/success-codes: '200,401,403'
     alb.ingress.kubernetes.io/load-balancer-attributes: idle_timeout.timeout_seconds=120
-    alb.ingress.kubernetes.io/security-groups: sg-00028a2aeb8cbb87e
+    alb.ingress.kubernetes.io/security-groups: sg-011115594bf4e0910
     alb.ingress.kubernetes.io/manage-backend-security-group-rules: "true"
 spec:
   ingressClassName: alb

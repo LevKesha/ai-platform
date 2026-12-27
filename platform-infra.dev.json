@@ -15,6 +15,7 @@
     "subnet-045bf9b447f53c40e",
     "subnet-0bb6e69d5096442df"
   ],
+  "n8n_acm_certificate_arn": "arn:aws:acm:eu-central-1:126366239504:certificate/ad70ef0b-1276-4bb3-a4d4-e7546fabe7c1",
   "olympus_admin_cloudfront_sg_id": "sg-0c0bd2b86922f67e8",
   "n8n_cloudfront_sg_id": "sg-011115594bf4e0910",
   "agent_api_irsa_arn": "arn:aws:iam::126366239504:role/AgentApiIRSA-dev",
