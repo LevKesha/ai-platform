@@ -2,7 +2,7 @@
 window.OLYMPUS_PUBLIC = {
   brand: "The Olympus",
   positioning:
-    "Senior AI-driven cloud and platform engineering: AWS/EKS orchestration, Bedrock configuration as SSOT, Helm, Terraform, GitHub Actions, and controlled workflow automation. Not a traditional project gallery.",
+    "Senior AI & Cloud Platform Engineer: governance, identity, PKI, networking and infrastructure as code, plus AI platform services in production.",
   thesis:
     "Operate the boundary between AI services, Kubernetes, IaC, delivery automation, and read-only interview evidence.",
   inventoryDate: "2026-09-13",

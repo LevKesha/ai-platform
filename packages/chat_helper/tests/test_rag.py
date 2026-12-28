@@ -24,7 +24,7 @@ from chat_helper.rag import (  # noqa: E402
 )
 from chat_helper.tests.test_chat import Stub, _deps, _event, _json  # noqa: E402
 
-CERT = "AWS Certified Solutions Architect – Professional (SAP-C02), 2026."
+CERT = "AWS Certified Solutions Architect – Professional (SAP-C02), Amazon Web Services, 2026."
 
 
 def _question() -> str:
@@ -228,7 +228,7 @@ def test_retrieve_accepts_rag_service_chunk_objects() -> None:
     """Items match rag-service /retrieve: {"source": str, "content": str}."""
     from chat_helper.rag import RagError, _chunks
 
-    content = "Oracle Cloud Infrastructure Architect – Associate (1Z0-1072-26), Oracle Academy, 2026."
+    content = "Oracle Cloud Infrastructure Certified Architect Associate (1Z0-1072-26), Oracle, 2026."
     payload = {
         "chunks": [
             {"source": "olympus/proof.html", "content": content},
