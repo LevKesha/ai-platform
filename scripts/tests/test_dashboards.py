@@ -7,11 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 PROOF_ORDER = (
-    "AWS Certified Solutions Architect – Professional (SAP-C02), 2026.",
-    "Oracle Cloud Infrastructure Architect – Associate (1Z0-1072-26), Oracle Academy, 2026.",
-    "DevSecOps, Bar-Ilan University, 2025.",
-    "VMware VCP 6.5, HPE Academy, 2019.",
-    "Aruba ACSA, Aruba Academy, 2019.",
+    "AWS Certified Solutions Architect – Professional (SAP-C02), Amazon Web Services, 2026.",
+    "Oracle Cloud Infrastructure Certified Architect Associate (1Z0-1072-26), Oracle, 2026.",
+    "HashiCorp Certified: Terraform Associate (004), HashiCorp, 2026.",
+    "DevSecOps, The School of Information Technologies, Bar-Ilan University, 2025.",
+    "VMware Certified Professional 6.5 – Data Center Virtualization (VCP6.5-DCV), VMware, 2019.",
+    "Aruba Certified Switching Associate (ACSA), Aruba Networks, 2019.",
     "IT Infrastructure Management (1021), MAMRAM, IDF, 2012.",
     "Networking and Systems Administration, ICT Corps Training Base, IDF, 2012.",
 )
@@ -31,15 +32,18 @@ def test_proof_certs_are_in_the_demo_order() -> None:
 def test_corpus_replaces_only_the_oci_cert() -> None:
     lines = json.loads((ROOT / "olympus" / "chat-corpus.json").read_text(encoding="utf-8"))["lines"]
     certs = [line["text"] for line in lines if line["section"] == "certifications"]
-    assert "Oracle Cloud Infrastructure Architect – Associate (1Z0-1072-26), Oracle Academy, 2026." in certs
+    assert "Oracle Cloud Infrastructure Certified Architect Associate (1Z0-1072-26), Oracle, 2026." in certs
     blob = "\n".join(certs)
     assert "OCI Foundations" not in blob
-    assert "DevSecOps" not in blob
-    assert "VCP 6.5" not in blob
-    assert "ACSA" not in blob
-    assert "SAP-C02" in blob
-    assert "1021" in blob
-    assert "Networking and Systems Administration" in blob
+    assert "Oracle Academy" not in blob
+    for line in PROOF_ORDER:
+        assert line in certs
+    skills = [line["text"] for line in lines if line["section"] == "skills"]
+    assert "IaC: Terraform, CloudFormation" in skills
+    assert "Programming Languages: Python, Java" in skills
+    assert "Automation/Tooling: PowerShell, Ansible" in skills
+    overview = [line["text"] for line in lines if line["source"] == "olympus/index.html"]
+    assert "Senior AI & Cloud Platform Engineer." in overview
 
 
 def _inline_function(html: str) -> bytes:

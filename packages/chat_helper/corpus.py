@@ -80,14 +80,32 @@ def corpus_path() -> Path:
     return repo_root() / "olympus" / "chat-corpus.json"
 
 
+# Proof Skills/Education and the Overview role line stay in the corpus even
+# when they are shorter than the usual 40-character floor (IaC, Programming
+# Languages, Automation/Tooling, Overview role). Other short lines stay out.
+_SHORT_LINE_FLOOR = 40
+
+
+def _keep_short_line(source: str, heading: str, classes: list[str]) -> bool:
+    page = source.replace("\\", "/")
+    if page.endswith("olympus/index.html") and "role" in classes:
+        return True
+    if page.endswith("olympus/proof.html"):
+        folded = heading.lower()
+        return "skill" in folded or "education" in folded or "certif" in folded
+    return False
+
+
 class _MainText(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, source: str = "") -> None:
         super().__init__(convert_charrefs=True)
+        self.source = source
         self.skip: list[str] = []
         self.in_main = 0
         self.block: str | None = None
         self.buf: list[str] = []
         self.heading = "overview"
+        self.line_classes: list[str] = []
         self.rows: list[tuple[str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -106,9 +124,11 @@ class _MainText(HTMLParser):
         if tag in {"h1", "h2", "h3"}:
             self._flush(tag)
             self.block = "heading"
+            self.line_classes = []
         elif tag in {"p", "li", "figcaption"}:
             self._flush(tag)
             self.block = "line"
+            self.line_classes = classes
 
     def handle_endtag(self, tag: str) -> None:
         if self.block and not self.skip and tag in {"h1", "h2", "h3", "p", "li", "figcaption"}:
@@ -127,9 +147,13 @@ class _MainText(HTMLParser):
         self.buf = []
         if self.block == "heading" and text:
             self.heading = text
-        elif self.block == "line" and len(text) >= 40:
+        elif self.block == "line" and text and (
+            len(text) >= _SHORT_LINE_FLOOR
+            or _keep_short_line(self.source, self.heading, self.line_classes)
+        ):
             self.rows.append((self.heading, text))
         self.block = None
+        self.line_classes = []
 
 
 def _section(heading: str) -> str:
@@ -226,7 +250,7 @@ def build_lines(root: Path | None = None) -> list[dict[str, str]]:
         )
 
     for rel in HTML_PAGES:
-        parser = _MainText()
+        parser = _MainText(rel)
         parser.feed((root / rel).read_text(encoding="utf-8"))
         parser.close()
         for heading, text in parser.rows:

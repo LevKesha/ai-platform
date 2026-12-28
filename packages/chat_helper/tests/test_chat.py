@@ -186,6 +186,46 @@ def test_hero_region_note_is_not_in_the_corpus() -> None:
         assert "solutions architect" in blob
 
 
+def test_short_cv_lines_enter_the_corpus_when_exempt() -> None:
+    from chat_helper.corpus import _MainText, build_lines
+
+    exempt = (
+        "Senior AI & Cloud Platform Engineer.",
+        "IaC: Terraform, CloudFormation",
+        "Programming Languages: Python, Java",
+        "Automation/Tooling: PowerShell, Ansible",
+    )
+    for rows in (build_lines(), load_lines()):
+        texts = {line["text"] for line in rows}
+        for line in exempt:
+            assert line in texts
+            assert len(line) < 40
+
+    role = _MainText("olympus/index.html")
+    role.feed(
+        "<main><h1>Cloud and Platform Engineering, owned end to end.</h1>"
+        '<p class="role">Senior AI &amp; Cloud Platform Engineer.</p>'
+        "<p>Too short.</p></main>"
+    )
+    role.close()
+    assert ("Cloud and Platform Engineering, owned end to end.", "Senior AI & Cloud Platform Engineer.") in role.rows
+    assert all(text != "Too short." for _heading, text in role.rows)
+
+    skills = _MainText("olympus/proof.html")
+    skills.feed(
+        "<main><h2>Skills</h2><ul><li>IaC: Terraform, CloudFormation</li>"
+        "<li>Programming Languages: Python, Java</li>"
+        "<li>Automation/Tooling: PowerShell, Ansible</li></ul>"
+        "<h2>Timeline</h2><ol><li>Short job.</li></ol></main>"
+    )
+    skills.close()
+    kept = {text for _heading, text in skills.rows}
+    assert "IaC: Terraform, CloudFormation" in kept
+    assert "Programming Languages: Python, Java" in kept
+    assert "Automation/Tooling: PowerShell, Ansible" in kept
+    assert "Short job." not in kept
+
+
 def test_js_strings_do_not_resume_at_a_closing_quote() -> None:
     from chat_helper.corpus import _js_strings, repo_root
 
