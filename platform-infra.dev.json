@@ -16,6 +16,8 @@
     "subnet-0bb6e69d5096442df"
   ],
   "n8n_acm_certificate_arn": "arn:aws:acm:eu-central-1:126366239504:certificate/ad70ef0b-1276-4bb3-a4d4-e7546fabe7c1",
+  "n8n_alb_arn": "arn:aws:elasticloadbalancing:eu-central-1:126366239504:loadbalancer/app/k8s-n8n-n8n-da81168dc8/91b2af38995f285a",
+  "n8n_waf_web_acl_arn": "arn:aws:wafv2:eu-central-1:126366239504:regional/webacl/n8n-dev/29facc89-70aa-422e-b246-d01a8d70d250",
   "olympus_admin_cloudfront_sg_id": "sg-0c0bd2b86922f67e8",
   "n8n_cloudfront_sg_id": "sg-011115594bf4e0910",
   "agent_api_irsa_arn": "arn:aws:iam::126366239504:role/AgentApiIRSA-dev",
@@ -40,6 +42,8 @@
   "litellm_cognito_custom_domain": "auth.olympus.levkesha.com",
   "litellm_cognito_custom_domain_cloudfront": "d3o9apl7f8vtvb.cloudfront.net",
   "litellm_cognito_auth_acm_certificate_arn": "arn:aws:acm:us-east-1:126366239504:certificate/3d85c52e-5d15-432c-beab-27060826762b",
+  "litellm_alb_arn": "arn:aws:elasticloadbalancing:eu-central-1:126366239504:loadbalancer/app/k8s-olympusadmin-22835822ac/85162ba9b7ba8a0c",
+  "litellm_alb_dns_name": "k8s-olympusadmin-22835822ac-280031098.eu-central-1.elb.amazonaws.com",
   "olympus_bucket_name": "olympus-dev-126366239504",
   "olympus_cloudfront_domain_name": "dc6zf0wj2v18h.cloudfront.net",
   "olympus_url": "https://olympus.levkesha.com",
