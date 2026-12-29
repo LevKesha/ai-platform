@@ -316,6 +316,9 @@
         pauseBtn.setAttribute("aria-pressed", "true");
         pauseBtn.setAttribute("aria-label", "Animation stopped");
       }
+      var rest = resting && reasons.user && !reasons.skip && !reasons.reduced;
+      pauseBtn.className = rest ? "ds-ctrl is-rest" : "ds-ctrl";
+      pauseBtn.setAttribute("data-rest", rest ? "true" : "false");
     }
 
     function syncMotionClass() {
@@ -443,7 +446,7 @@
       var m = measures(mobile, scene);
       header(group, scene.date, m);
       graph(group, scene, t, m, finalFrame);
-      if (scene.headline && !mobile) {
+      if (scene.headline) {
         text(group, size.w / 2, m.headlineY, scene.headline, {
           size: m.headSize,
           anchor: "middle",
@@ -463,6 +466,7 @@
       var f = function (s, floor) { return mobile ? s : Math.max(s, (floor || 13) / k); };
       var capY = mobile ? 510 : 560;
       if (scene.headline && !mobile) capY = Math.max(598, 548 + 1.3 * Math.max(22, 14 / k));
+      if (scene.headline && mobile) capY = 536;
       return {
         mobile: mobile,
         embed: embed,
@@ -481,7 +485,7 @@
         timelineY: mobile ? 740 : 708,
         timelineX0: mobile ? 24 : 120,
         timelineX1: mobile ? w - 24 : w - 120,
-        headlineY: mobile ? 510 : 548,
+        headlineY: mobile ? 478 : 548,
         barMin: mobile ? 7 : 9,
       };
     }

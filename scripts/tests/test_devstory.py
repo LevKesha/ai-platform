@@ -158,3 +158,10 @@ def test_first_run_ignores_hover_and_rests_on_frame_one() -> None:
     assert "ok run rests on frame 1 with Play" in raw
     assert "ok pause and skip during first run" in raw
     assert "ok reduced motion unchanged" in raw
+    assert "ok headline visible at narrow width" in raw
+    engine = ENGINE.read_text(encoding="utf-8")
+    assert "if (scene.headline) {" in engine
+    assert "if (scene.headline && mobile) capY = 536;" in engine
+    css = (ROOT / "olympus" / "styles.css").read_text(encoding="utf-8")
+    assert ".ds-ctrl.is-rest" in css
+    assert "data-rest" in engine

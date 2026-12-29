@@ -262,12 +262,16 @@ function mount(options) {
     return bestDate;
   }
 
+  function ctrlButtons() {
+    return collect(stage, (node) => (" " + node.className + " ").indexOf(" ds-ctrl ") !== -1, []);
+  }
+
   function pauseBtn() {
-    return collect(stage, (node) => node.className === "ds-ctrl", [])[0];
+    return ctrlButtons()[0];
   }
 
   function skipBtn() {
-    return collect(stage, (node) => node.className === "ds-ctrl", [])[1];
+    return ctrlButtons()[1];
   }
 
   return {
@@ -276,6 +280,15 @@ function mount(options) {
     date: date,
     pauseLabel: function () {
       return pauseBtn().textContent;
+    },
+    pauseClass: function () {
+      return pauseBtn().className;
+    },
+    pauseRest: function () {
+      return pauseBtn().getAttribute("data-rest");
+    },
+    hasHeadline: function () {
+      return texts().indexOf("I gave it a pulse.") !== -1;
     },
     clickPause: function () {
       pauseBtn().dispatch("click");
@@ -317,6 +330,8 @@ function testRunRestsOnFrameOneWithPlay() {
   stage.advance(SCENE_MS * 9 + 200);
   assert(stage.date() === "2025 / June", "rests on frame 1, got " + stage.date());
   assert(stage.pauseLabel() === "Play", "Play shown after run, got " + stage.pauseLabel());
+  assert(stage.pauseRest() === "true", "rest state marks Play");
+  assert(stage.pauseClass().indexOf("is-rest") !== -1, "rest Play uses is-rest");
   stage.advance(SCENE_MS * 2);
   assert(stage.date() === "2025 / June", "must not loop after rest, got " + stage.date());
   assert(stage.pauseLabel() === "Play", "Play stays after rest");
@@ -337,6 +352,8 @@ function testPauseAndSkipDuringFirstRun() {
   assert(paused.date() === "2025 / June", "Pause holds frame 1");
   assert(paused.announced() === frozen, "Pause freezes first-run captions");
   assert(paused.pauseLabel() === "Play", "Pause swaps to Play");
+  assert(paused.pauseRest() === "false", "user pause is not rest state");
+  assert(paused.pauseClass().indexOf("is-rest") === -1, "user-paused Play stays outline");
   paused.clickPause();
   paused.advance(SCENE_MS + 420);
   assert(paused.date() === "2026 / March", "Play resumes first run");
@@ -345,6 +362,13 @@ function testPauseAndSkipDuringFirstRun() {
   skipped.advance(400);
   skipped.clickSkip();
   assert(skipped.date() === "2026 / Dec 28", "Skip jumps to last frame, got " + skipped.date());
+}
+
+function testHeadlineVisibleAtNarrowWidth() {
+  const narrow = mount({ narrow: true });
+  assert(narrow.hasHeadline(), "narrow frame 1 shows the headline");
+  const desktop = mount({ narrow: false });
+  assert(desktop.hasHeadline(), "desktop frame 1 still shows the headline");
 }
 
 function testReducedMotionUnchanged() {
@@ -360,6 +384,7 @@ const tests = [
   ["run rests on frame 1 with Play", testRunRestsOnFrameOneWithPlay],
   ["pause and skip during first run", testPauseAndSkipDuringFirstRun],
   ["reduced motion unchanged", testReducedMotionUnchanged],
+  ["headline visible at narrow width", testHeadlineVisibleAtNarrowWidth],
 ];
 
 let failed = 0;
