@@ -493,13 +493,13 @@
       "id": "olympus-console-data.js-80",
       "source": "olympus/console-data.js",
       "section": "platform",
-      "text": "821 commits. 211 merged PRs. 7 repos. 54 commit days. About 148–189 hours hands on. I directed. AI agents built."
+      "text": "955 commits. 319 merged PRs. 8 repos. 82 commit days. About 226–288 hours hands on. I directed. AI agents built."
     },
     {
       "id": "olympus-console-data.js-81",
       "source": "olympus/console-data.js",
       "section": "platform",
-      "text": "$600.05 + $103.69 tax on AWS. $3.72–$4.75 an hour, tax included. Bedrock, the AI bill: $24.03."
+      "text": "$912.93 + $159.90 tax on AWS. $3.72–$4.75 an hour, tax included. Bedrock, the AI bill: $24.57. December follows after the Dec 31 read."
     },
     {
       "id": "olympus-console-data.js-82",
@@ -527,6 +527,24 @@
     },
     {
       "id": "olympus-console-data.js-86",
+      "source": "olympus/console-data.js",
+      "section": "platform",
+      "text": "I improved CV×Jobs to make matching jobs and preparing tailored CVs easier."
+    },
+    {
+      "id": "olympus-console-data.js-87",
+      "source": "olympus/console-data.js",
+      "section": "platform",
+      "text": "I took the cluster down and kept the website and its data. Later, I rebuilt it so the portal could run independently, tried it, and preserved access to CV×Jobs."
+    },
+    {
+      "id": "olympus-console-data.js-88",
+      "source": "olympus/console-data.js",
+      "section": "platform",
+      "text": "I tried CV×Jobs and made it more accurate and easier to use. I can now upload my CV directly, and the tailored CVs stay true to the original."
+    },
+    {
+      "id": "olympus-console-data.js-89",
       "source": "olympus/console-data.js",
       "section": "platform",
       "text": "Private repository. No public GitHub link. Evidence is described here; source is not linked."
