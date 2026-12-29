@@ -471,7 +471,7 @@
 
     function stateOf(scene, burst) {
       if (scene.shown.indexOf(burst) === -1) return "ghost";
-      if (scene.active.indexOf(burst) !== -1) return "new";
+      if (burst === scene.period) return "new";
       return "old";
     }
 
@@ -755,16 +755,7 @@
         branch.setAttribute("stroke-dashoffset", (length * (1 - progress)).toFixed(1));
         group.appendChild(branch);
       }
-      var activeLabel = -1;
-      scene.active.forEach(function (index) {
-        if (index > activeLabel) activeLabel = index;
-      });
-      if (scene.activeIds) {
-        scene.activeIds.forEach(function (id) {
-          var node = nodesById[id];
-          if (node && node.burst > activeLabel) activeLabel = node.burst;
-        });
-      }
+      var activeLabel = scene.period;
       story.bursts.forEach(function (burst, index) {
         var mode = stateOf(scene, index);
         var xa = dateX(burst.start, x0, x1);

@@ -102,10 +102,11 @@ def test_finops_card_is_november_window() -> None:
     assert "148–189" not in blob
     assert story["costHeading"] == "What it cost, Nov 2025 – Nov 2026"
     assert story["costText"] == (
-        "Nov 2025 – Nov 2026. $912.93 + $159.90 tax on AWS. "
+        "$912.93 + $159.90 tax on AWS. "
         "$3.72–$4.75 an hour, tax included. Bedrock, the AI bill: $24.57. "
         "December follows after the Dec 31 read."
     )
+    assert not story["costText"].startswith("Nov 2025")
     assert "226–288 hours" in story["builtText"]
     assert [(row["name"], row["amount"]) for row in story["services"]] == [
         ("EKS", 321.62),
@@ -115,3 +116,27 @@ def test_finops_card_is_november_window() -> None:
         ("RDS", 58.87),
         ("Bedrock", 24.57),
     ]
+
+
+def test_each_scene_lights_one_timeline_period() -> None:
+    story = _story()
+    engine = ENGINE.read_text(encoding="utf-8")
+    periods = [scene["period"] for scene in story["scenes"]]
+    assert periods == [0, 1, 2, 3, 3, 4, 4, 5, 5]
+    assert [story["bursts"][period]["label"] for period in periods] == [
+        "Jun '25",
+        "Mar '26",
+        "Jun",
+        "Sep–Oct",
+        "Sep–Oct",
+        "Nov",
+        "Nov",
+        "Dec",
+        "Dec",
+    ]
+    for scene in story["scenes"]:
+        lit = [index for index in scene["shown"] if index == scene["period"]]
+        assert lit == [scene["period"]]
+    assert "burst === scene.period" in engine
+    assert "var activeLabel = scene.period;" in engine
+    assert "node.burst > activeLabel" not in engine

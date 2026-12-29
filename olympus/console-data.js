@@ -89,7 +89,7 @@ window.OLYMPUS_CONSOLE = {
     builtHeading: "How I built it",
     costHeading: "What it cost, Nov 2025 – Nov 2026",
     builtText: "955 commits. 319 merged PRs. 8 repos. 82 commit days. About 226–288 hours hands on. I directed. AI agents built.",
-    costText: "Nov 2025 – Nov 2026. $912.93 + $159.90 tax on AWS. $3.72–$4.75 an hour, tax included. Bedrock, the AI bill: $24.57. December follows after the Dec 31 read.",
+    costText: "$912.93 + $159.90 tax on AWS. $3.72–$4.75 an hour, tax included. Bedrock, the AI bill: $24.57. December follows after the Dec 31 read.",
     endLines: ["Now it runs on my terms.", "Then I let it sleep."],
     look: "Request a look",
     lookHref: "console.html?state=form",
@@ -194,6 +194,7 @@ window.OLYMPUS_CONSOLE = {
         date: "2025 / June",
         headline: "I gave it a pulse.",
         captions: ["June 2025. Day one."],
+        period: 0,
         active: [0],
         shown: [0],
         decode: [0],
@@ -201,6 +202,7 @@ window.OLYMPUS_CONSOLE = {
       {
         date: "2026 / March",
         captions: ["I evolved what I started.", "March. Four repos. AI moves in."],
+        period: 1,
         active: [1],
         shown: [0, 1],
         decode: [1],
@@ -209,6 +211,7 @@ window.OLYMPUS_CONSOLE = {
       {
         date: "2026 / June",
         captions: ["June. I made it run."],
+        period: 2,
         active: [2],
         shown: [0, 1, 2],
         decode: [2],
@@ -216,6 +219,7 @@ window.OLYMPUS_CONSOLE = {
       {
         date: "2026 / September",
         captions: ["September. Spend gets its own loop."],
+        period: 3,
         active: [3],
         shown: [0, 1, 2, 3],
         decode: [3],
@@ -225,6 +229,7 @@ window.OLYMPUS_CONSOLE = {
         date: "2026 / Oct 17",
         captions: ["Now it runs on my terms."],
         proof: "Asleep by default. Live in ~7 min.",
+        period: 3,
         active: [3],
         shown: [0, 1, 2, 3],
         decode: [],
@@ -233,6 +238,7 @@ window.OLYMPUS_CONSOLE = {
       {
         date: "2026 / November",
         captions: ["CV×Jobs keeps improving."],
+        period: 4,
         active: [4],
         shown: [0, 1, 2, 3, 4],
         decode: [4],
@@ -243,6 +249,7 @@ window.OLYMPUS_CONSOLE = {
       {
         date: "2026 / Nov 25",
         captions: ["I took the cluster down."],
+        period: 4,
         active: [4],
         shown: [0, 1, 2, 3, 4],
         decode: [],
@@ -253,6 +260,7 @@ window.OLYMPUS_CONSOLE = {
       {
         date: "2026 / December",
         captions: ["Back on my terms."],
+        period: 5,
         active: [5],
         shown: [0, 1, 2, 3, 4, 5],
         decode: [5],
@@ -264,6 +272,7 @@ window.OLYMPUS_CONSOLE = {
         date: "2026 / Dec 28",
         captions: ["Better CV tailoring."],
         proof: "Easier uploads. Faithful edits.",
+        period: 5,
         active: [5],
         shown: [0, 1, 2, 3, 4, 5],
         decode: [],
