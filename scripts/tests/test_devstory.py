@@ -140,3 +140,28 @@ def test_each_scene_lights_one_timeline_period() -> None:
     assert "burst === scene.period" in engine
     assert "var activeLabel = scene.period;" in engine
     assert "node.burst > activeLabel" not in engine
+
+
+def test_first_run_ignores_hover_and_rests_on_frame_one() -> None:
+    engine = ENGINE.read_text(encoding="utf-8")
+    assert "pointerenter" not in engine
+    assert "reasons.hover" not in engine
+    assert "sceneIndex = (sceneIndex + 1) % story.scenes.length" not in engine
+    assert "function restOnFirstFrame()" in engine
+    raw = subprocess.check_output(
+        ["node", str(ROOT / "scripts" / "tests" / "devstory_runtime.cjs")],
+        text=True,
+        encoding="utf-8",
+        stderr=subprocess.STDOUT,
+    )
+    assert "ok hover does not pause first run" in raw
+    assert "ok run rests on frame 1 with Play" in raw
+    assert "ok pause and skip during first run" in raw
+    assert "ok reduced motion unchanged" in raw
+    assert "ok headline visible at narrow width" in raw
+    engine = ENGINE.read_text(encoding="utf-8")
+    assert "if (scene.headline) {" in engine
+    assert "if (scene.headline && mobile) capY = 536;" in engine
+    css = (ROOT / "olympus" / "styles.css").read_text(encoding="utf-8")
+    assert ".ds-ctrl.is-rest" in css
+    assert "data-rest" in engine

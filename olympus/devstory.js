@@ -199,7 +199,7 @@
     topbar.appendChild(controls);
     syncHeaderOffset();
 
-    var reasons = { hover: false, focus: false, off: true, tab: document.hidden, user: false, reduced: reducedQuery.matches, skip: false };
+    var reasons = { focus: false, off: true, tab: document.hidden, user: false, reduced: reducedQuery.matches, skip: false };
     var kind = layoutKind();
     var size = layoutSize(kind);
     var rain = null;
@@ -207,6 +207,7 @@
     var sceneIndex = 0;
     var sceneT = 0;
     var started = false;
+    var resting = false;
     var blinkT = 0;
     var blinkOn = true;
     var raf = 0;
@@ -236,16 +237,6 @@
       reasons.tab = document.hidden;
       kick();
     });
-    stage.addEventListener("pointerenter", function (event) {
-      if (event.pointerType === "touch") return;
-      reasons.hover = true;
-      kick();
-    });
-    stage.addEventListener("pointerleave", function (event) {
-      if (event.pointerType === "touch") return;
-      reasons.hover = false;
-      kick();
-    });
     stage.addEventListener("focusin", function (event) {
       reasons.focus = true;
       kick();
@@ -257,7 +248,10 @@
     pauseBtn.addEventListener("click", function () {
       if (reasons.skip || reasons.reduced) return;
       reasons.user = !reasons.user;
-      if (!reasons.user) reasons.focus = false;
+      if (!reasons.user) {
+        reasons.focus = false;
+        if (resting) startRun();
+      }
       labelPause();
       kick();
     });
@@ -309,7 +303,7 @@
     }
 
     function running() {
-      return !reasons.hover && !reasons.focus && !reasons.off && !reasons.tab && !reasons.user && !reasons.reduced && !reasons.skip;
+      return !reasons.focus && !reasons.off && !reasons.tab && !reasons.user && !reasons.reduced && !reasons.skip;
     }
 
     function labelPause() {
@@ -322,6 +316,9 @@
         pauseBtn.setAttribute("aria-pressed", "true");
         pauseBtn.setAttribute("aria-label", "Animation stopped");
       }
+      var rest = resting && reasons.user && !reasons.skip && !reasons.reduced;
+      pauseBtn.className = rest ? "ds-ctrl is-rest" : "ds-ctrl";
+      pauseBtn.setAttribute("data-rest", rest ? "true" : "false");
     }
 
     function syncMotionClass() {
@@ -348,9 +345,13 @@
         blinkOn = Math.floor(blinkT / BLINK_MS) % 2 === 0;
         tickRain(dt);
         if (sceneT >= SCENE_MS) {
+          if (sceneIndex >= story.scenes.length - 1) {
+            restOnFirstFrame();
+            return;
+          }
           groups[1 - active].setAttribute("opacity", "1");
           active = 1 - active;
-          sceneIndex = (sceneIndex + 1) % story.scenes.length;
+          sceneIndex += 1;
           sceneT = 0;
           started = true;
           announce(sceneIndex);
@@ -365,11 +366,50 @@
       syncMotionClass();
     }
 
+    function startRun() {
+      resting = false;
+      active = 0;
+      sceneIndex = 0;
+      sceneT = 0;
+      started = false;
+      blinkT = 0;
+      blinkOn = true;
+      clear(groups[0]);
+      clear(groups[1]);
+      groups[0].setAttribute("opacity", "1");
+      groups[1].setAttribute("opacity", "0");
+      renderActive();
+    }
+
+    function restOnFirstFrame() {
+      if (raf) {
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      resting = true;
+      reasons.user = true;
+      active = 0;
+      sceneIndex = 0;
+      sceneT = SCENE_MS;
+      started = true;
+      blinkOn = true;
+      clear(groups[0]);
+      clear(groups[1]);
+      drawScene(groups[0], story.scenes[0], SCENE_MS, true);
+      groups[0].setAttribute("opacity", "1");
+      groups[1].setAttribute("opacity", "0");
+      drawRain(true);
+      announce(0);
+      labelPause();
+      syncMotionClass();
+    }
+
     function showFinal() {
       if (raf) {
         window.cancelAnimationFrame(raf);
         raf = 0;
       }
+      resting = false;
       active = 0;
       sceneIndex = story.scenes.length - 1;
       sceneT = SCENE_MS;
@@ -406,7 +446,7 @@
       var m = measures(mobile, scene);
       header(group, scene.date, m);
       graph(group, scene, t, m, finalFrame);
-      if (scene.headline && !mobile) {
+      if (scene.headline) {
         text(group, size.w / 2, m.headlineY, scene.headline, {
           size: m.headSize,
           anchor: "middle",
@@ -426,6 +466,7 @@
       var f = function (s, floor) { return mobile ? s : Math.max(s, (floor || 13) / k); };
       var capY = mobile ? 510 : 560;
       if (scene.headline && !mobile) capY = Math.max(598, 548 + 1.3 * Math.max(22, 14 / k));
+      if (scene.headline && mobile) capY = 536;
       return {
         mobile: mobile,
         embed: embed,
@@ -444,7 +485,7 @@
         timelineY: mobile ? 740 : 708,
         timelineX0: mobile ? 24 : 120,
         timelineX1: mobile ? w - 24 : w - 120,
-        headlineY: mobile ? 510 : 548,
+        headlineY: mobile ? 478 : 548,
         barMin: mobile ? 7 : 9,
       };
     }

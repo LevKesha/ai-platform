@@ -2677,6 +2677,19 @@ body.page-console:has(.console-shell) .chat-bubble.dock-hidden {
   color: #f5f5f5;
 }
 
+.ds-ctrl.is-rest {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a0a0a;
+  font-weight: 600;
+}
+
+.ds-ctrl.is-rest:hover,
+.ds-ctrl.is-rest:focus-visible {
+  background: var(--accent);
+  color: #0a0a0a;
+}
+
 .ds-body {
   max-width: 72rem;
   margin: 0 auto;
