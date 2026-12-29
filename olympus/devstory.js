@@ -459,21 +459,42 @@
       text(group, 40, Math.max(76, 44 + m.dateSize * 1.25), date, { size: m.dateSize, fill: TEXT, family: MONO, weight: "700" });
     }
 
+    function nodeShown(scene, node) {
+      if (scene.shownIds) return scene.shownIds.indexOf(node.id) !== -1;
+      return scene.shown.indexOf(node.burst) !== -1;
+    }
+
+    function nodeActive(scene, node) {
+      if (scene.activeIds) return scene.activeIds.indexOf(node.id) !== -1;
+      return scene.active.indexOf(node.burst) !== -1;
+    }
+
     function stateOf(scene, burst) {
       if (scene.shown.indexOf(burst) === -1) return "ghost";
       if (scene.active.indexOf(burst) !== -1) return "new";
       return "old";
     }
 
-    function decoding(scene, burst) {
-      return scene.decode.indexOf(burst) !== -1;
+    function nodeState(scene, node) {
+      if (!nodeShown(scene, node)) return "ghost";
+      if (nodeActive(scene, node)) return "new";
+      return "old";
     }
 
-    function staggerOf(node) {
+    function decoding(scene, node) {
+      if (scene.decodeIds) return scene.decodeIds.indexOf(node.id) !== -1;
+      return scene.decode.indexOf(node.burst) !== -1;
+    }
+
+    function staggerOf(scene, node) {
       var order = 0;
       var found = 0;
       story.nodes.forEach(function (item) {
-        if (item.burst !== node.burst) return;
+        if (scene.decodeIds) {
+          if (scene.decodeIds.indexOf(item.id) === -1) return;
+        } else if (item.burst !== node.burst) {
+          return;
+        }
         if (item.id === node.id) found = order;
         order += 1;
       });
@@ -481,8 +502,8 @@
     }
 
     function resolveAt(scene, node) {
-      if (!decoding(scene, node.burst)) return 0;
-      return staggerOf(node) + RESOLVE_MS;
+      if (!decoding(scene, node)) return 0;
+      return staggerOf(scene, node) + RESOLVE_MS;
     }
 
     function graph(group, scene, t, m, finalFrame) {
@@ -490,12 +511,12 @@
       story.edges.forEach(function (pair) {
         var a = nodesById[pair[0]];
         var b = nodesById[pair[1]];
-        var sa = stateOf(scene, a.burst);
-        var sb = stateOf(scene, b.burst);
+        var sa = nodeState(scene, a);
+        var sb = nodeState(scene, b);
         if (sa === "ghost" || sb === "ghost") return;
         var pa = mapPoint(a, box);
         var pb = mapPoint(b, box);
-        var fresh = decoding(scene, a.burst) || decoding(scene, b.burst);
+        var fresh = decoding(scene, a) || decoding(scene, b);
         var start = Math.max(resolveAt(scene, a), resolveAt(scene, b)) + EDGE_DELAY;
         var progress = 1;
         if (fresh && !finalFrame) progress = easeEdge(clamp((t - start) / EDGE_MS));
@@ -506,17 +527,17 @@
         drawEdge(group, pa, pb, progress, color, width, mixed, sa === "old");
       });
       story.nodes.forEach(function (node) {
-        var mode = stateOf(scene, node.burst);
+        var mode = nodeState(scene, node);
         var point = mapPoint(node, box);
-        var local = t - staggerOf(node);
+        var local = t - staggerOf(scene, node);
         var drawMode = mode;
-        if (decoding(scene, node.burst) && !finalFrame) {
+        if (decoding(scene, node) && !finalFrame) {
           if (local < 0) drawMode = "ghost";
           else if (local < SCRAMBLE_MS) drawMode = "scramble";
           else if (local < RESOLVE_MS) drawMode = "fill";
           else drawMode = "new";
         }
-        drawNode(group, node, point, drawMode, m, local, t);
+        drawNode(group, node, point, drawMode, m, local, t, scene);
       });
     }
 
@@ -570,10 +591,20 @@
       return Math.min(size.w - 12 - half, Math.max(12 + half, x));
     }
 
-    function drawNode(group, node, point, mode, m, local, t) {
+    function drawNode(group, node, point, mode, m, local, t, scene) {
       var x = point[0];
       var y = point[1];
       if (mode === "ghost") {
+        if (scene && scene.down) {
+          circle(group, x, y, m.r, "none", GREY, "2", "0.35");
+          text(group, fitX(x, m, node.label), y + m.r + m.labelGap, node.label, {
+            size: m.label,
+            fill: GREY,
+            family: MONO,
+            anchor: "middle",
+          });
+          return;
+        }
         circle(group, x, y, m.r, GHOST, null, null);
         return;
       }
@@ -697,7 +728,7 @@
       if (scene.branch) {
         var progress = finalFrame ? 1 : easeOut(clamp(t / 600));
         var xs = dateX(story.bursts[0].end, x0, x1);
-        var xe = dateX(story.bursts[2].start, x0, x1);
+        var xe = dateX(story.bursts[1].start, x0, x1);
         var id = "tb" + (gradSerial += 1);
         var defs = svgEl("defs");
         var grad = svgEl("linearGradient");
@@ -728,6 +759,12 @@
       scene.active.forEach(function (index) {
         if (index > activeLabel) activeLabel = index;
       });
+      if (scene.activeIds) {
+        scene.activeIds.forEach(function (id) {
+          var node = nodesById[id];
+          if (node && node.burst > activeLabel) activeLabel = node.burst;
+        });
+      }
       story.bursts.forEach(function (burst, index) {
         var mode = stateOf(scene, index);
         var xa = dateX(burst.start, x0, x1);
