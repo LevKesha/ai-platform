@@ -92,3 +92,26 @@ def test_new_beats_are_verbatim_and_cta_moves() -> None:
     assert story["beats"][4].get("cta") is not True
     assert story["beats"][-1]["cta"] is True
     assert story["endLines"] == ["Now it runs on my terms.", "Then I let it sleep."]
+
+
+def test_finops_card_is_november_window() -> None:
+    story = _story()
+    blob = DATA.read_text(encoding="utf-8")
+    assert "600.05" not in blob
+    assert "103.69" not in blob
+    assert "148–189" not in blob
+    assert story["costHeading"] == "What it cost, Nov 2025 – Nov 2026"
+    assert story["costText"] == (
+        "Nov 2025 – Nov 2026. $912.93 + $159.90 tax on AWS. "
+        "$3.72–$4.75 an hour, tax included. Bedrock, the AI bill: $24.57. "
+        "December follows after the Dec 31 read."
+    )
+    assert "226–288 hours" in story["builtText"]
+    assert [(row["name"], row["amount"]) for row in story["services"]] == [
+        ("EKS", 321.62),
+        ("EC2", 214.17),
+        ("ELB", 126.97),
+        ("WAF", 81.63),
+        ("RDS", 58.87),
+        ("Bedrock", 24.57),
+    ]
